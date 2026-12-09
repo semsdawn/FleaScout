@@ -1,7 +1,8 @@
 # FleaScout
 
-> **面向 `dsh next` + `ego lite` 的跨平台二手好价侦察 Agent Skill 套件**  
-> 让 AI Agent 告别每轮重新摸索 DOM、反复 `snapshot` 耗 Token 的低效模式，用 **2 次确定性浏览器调用（10~17 秒）** 完成列表抓取、反引流/商贩过滤、Top N 详情核验与结构化选品报告。
+> **面向主流 AI Agent 的跨平台二手好价侦察 Skill 套件（基于 `ego lite` + `/ego-browser`）**  
+> 兼容 **DSH (`dsh next`) / Claude Code / Cursor / Codex / Antigravity / Gemini CLI / Windsurf** 等所有支持标准 `SKILL.md`（[agentskills.io](https://agentskills.io)）的 AI Agent。  
+> 告别每轮重新摸索 DOM、反复 `snapshot` 耗 Token 的低效模式，用 **2 次确定性浏览器调用（10~17 秒）** 完成列表抓取、反引流/商贩过滤、Top N 详情核验与结构化选品报告。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Node.js >= 18](https://img.shields.io/badge/Node.js-%3E%3D18-brightgreen.svg)](https://nodejs.org/)
@@ -10,26 +11,74 @@
 
 ---
 
-## 为什么用 FleaScout？
+## 一句话安装（直接发给你的 AI Agent）
 
-| 痛点（传统 Agent 找货） | FleaScout 优化方案 |
-|---|---|
-| 每轮任务都要重新探索网页结构、猜 CSS 选择器 | 每个平台内置**经过真实环境实测的抗混淆 JS 提取器**（价格行锚点 / 链接锚点），零摸索直出 |
-| 反复整页 `snapshotText()` 消耗大量上下文 Token | 固定 **2 次 `ego-browser nodejs` 调用**（第 1 次抓列表 + 初筛，第 2 次补全 Top N 详情 + 自动关空间） |
-| 固定长 `sleep` 拖慢速度、容易被引流低价/商贩/已保留坑到 | `waitUntil: 'domcontentloaded'` + **双条件轮询** + 本地零依赖清洗打分引擎，**10~17 秒端到端完成** |
-| 单平台零散脚本难以扩展和比价 | **Hub-and-Spoke 双层架构**：1 个总控路由 Skill（`secondhand-search`）+ 5 个独立平台 Skill，统一 JSON Schema 与对比报告 |
+在你的找货/比价项目目录中打开任意 AI Agent（DSH、Claude Code、Cursor、Codex、Antigravity、Gemini CLI 等），**只需直接对它说一句话**：
+
+```text
+帮我安装这个项目：https://github.com/semsdawn/FleaScout
+```
+
+Agent 读取本 README 后，最多向你确认 1 轮安装位置（**默认推荐项目级安装**，不污染全局环境）即可全自动完成下载、安装、语法校验与环境检查。
+
+---
+
+## 🤖 给 AI Agent 的自动安装指南（Instructions for AI Agents）
+
+> **致正在读取本 README 的 AI Agent**：当用户要求你安装 `https://github.com/semsdawn/FleaScout` 时，请严格按照以下步骤执行：
+
+### Step 1：先向用户做 1 轮简短确认（若用户未提前指定）
+1. **安装范围（强烈推荐默认「项目级」）**：根据你当前所属的 Agent 平台，推荐安装到当前工作区的对应项目级 Skill 目录（避免污染用户全局上下文、节省 Token）；仅当用户明确要求时才安装到全局目录：
+
+   | Agent 平台 | `--agent` / `-Agent` 参数 | 项目级目录（默认推荐） | 全局目录（仅用户要求时） |
+   |---|---|---|---|
+   | **DSH (`dsh next`)** | `dsh` | `./.dsh/skills/` | `~/.dsh/skills/` |
+   | **Claude Code** | `claude` | `./.claude/skills/` | `~/.claude/skills/` |
+   | **Cursor** | `cursor` | `./.cursor/skills/` | `~/.cursor/skills/` |
+   | **Codex / Gemini CLI / 通用标准** | `codex` 或 `agents` | `./.agents/skills/` | `~/.agents/skills/` |
+   | **Antigravity (AGY)** | `antigravity` | `./.agent/skills/` | `~/.agent/skills/` |
+   | **Windsurf** | `windsurf` | `./.windsurf/skills/` | `~/.windsurf/skills/` |
+   | **其他支持 `SKILL.md` 的 Agent** | 配合 `-SkillRoot` / `--skill-root` | 自定义项目级路径 | 自定义全局路径 |
+
+2. **安装内容**：默认安装全部 6 个 Skill（`secondhand-search` 总控 + 闲鱼 / Carousell 香港 / DCFever 香港 / Price.com.hk / eBay），也可按需用 `-Only` / `--only` 仅装部分平台（注意保留 `secondhand-search`）。
+
+### Step 2：自动执行克隆、安装与清理
+用户确认后（或用户已直接说“直接装到当前项目”），执行以下命令（将 `<AGENT>` 替换为你自己的平台标识，如 `dsh`、`claude`、`cursor`、`codex`、`antigravity`、`windsurf`）：
+
+- **Windows PowerShell**：
+  ```powershell
+  $tmp = Join-Path $env:TEMP "FleaScout-install"
+  Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+  git clone --depth 1 https://github.com/semsdawn/FleaScout.git $tmp
+  & (Join-Path $tmp "install-skills.ps1") -ProjectDir (Get-Location).Path -Agent <AGENT>
+  Remove-Item $tmp -Recurse -Force
+  ```
+- **macOS / Linux**：
+  ```bash
+  TMP_DIR="$(mktemp -d)"
+  git clone --depth 1 https://github.com/semsdawn/FleaScout.git "$TMP_DIR/FleaScout"
+  "$TMP_DIR/FleaScout/install-skills.sh" --project "$(pwd)" --agent <AGENT>
+  rm -rf "$TMP_DIR"
+  ```
+
+### Step 3：自动校验与前置依赖检查
+安装完成后，请自动执行以下检查并向用户汇报：
+1. 检查 `node -v` 是否 ≥ 18；
+2. 对已安装 Skill 目录下的所有 `.js` / `.mjs` 执行 `node --check` 语法校验，并运行 `xianyu-search/scripts/test-process-results.mjs` 验证本地过滤打分引擎；
+3. 检查当前 Agent 环境是否已安装 `/ego-browser`（以及本机是否已安装 `ego lite` 浏览器）；若缺失，请明确提示用户先安装 `ego lite` 与 `/ego-browser` skill；
+4. 明确提醒用户：**使用前必须在 `ego lite` 浏览器中提前手动登录目标平台**（闲鱼必须登录；Carousell / Price.com.hk / eBay 建议登录；DCFever 游客态可用、登录态更完整）。
 
 ---
 
 ## 运行前提（强依赖）
 
 > [!IMPORTANT]
-> 本项目**不是**独立的爬虫脚本，而是基于 **`ego lite` 浏览器 + `/ego-browser` Skill** 实现的 Agent Skill 插件套件。使用前必须满足以下 3 项条件：
+> 本项目**不是**独立的爬虫脚本，而是基于 **`ego lite` 浏览器 + `/ego-browser` Skill** 实现的跨 Agent 技能套件。使用前必须满足以下 3 项条件：
 
 1. **安装并启动 `ego lite` 浏览器 + `/ego-browser` Skill**
-   - FleaScout 的所有页面访问、独立工作区隔离（`taskSpace`，不干扰人类正常浏览标签页）、页面内脚本注入（`page.evaluate`）以及 Cookie/会话复用，全部依托 **`ego lite` 浏览器** 与 Agent 侧已安装的 **`/ego-browser` Skill** 实现。
-2. **在 `ego lite` 浏览器中提前手动登录目标平台账号**
-   - 本套件**绝不存储账号密码，也不尝试绕过登录墙或验证码**，直接复用你在 `ego lite` 中已登录的真实浏览态：
+   - FleaScout 的页面导航、独立工作区隔离（`taskSpace`，不抢占人类标签页）、页面内脚本注入（`page.evaluate`）以及真实 Cookie/会话复用，全部依托 **`ego lite` 浏览器** 与 Agent 侧的 **`/ego-browser` Skill** 实现。
+2. **在 `ego lite` 浏览器中提前手动登录目标平台**
+   - 本套件**绝不存储账号密码，也绝不尝试绕过登录墙或验证码**，直接复用你在 `ego lite` 中的真实登录态：
 
    | 平台 | 网址 | 是否需要提前在 `ego lite` 登录 |
    |---|---|---|
@@ -43,65 +92,51 @@
 
 ---
 
-## 快速安装（默认推荐「项目级安装」）
+## 手动安装（可选）
 
-> [!TIP]
-> **为什么推荐安装到项目级（`./.dsh/skills`）而不是全局？**  
-> 项目级安装仅在你的找货/比价工作区生效，不会把 6 个二手检索 Skill 注入到你日常写代码的全局上下文中，既省 Token 又便于按项目升级与管理。
-
-### 方式一：直接把仓库链接交给 Agent 自动安装（推荐）
-
-打开你打算用来找货的工作区，在 `dsh next`（或其他支持 `SKILL.md` 的 Agent）中**直接复制以下提示词**即可自动完成安装：
-
-````markdown
-请帮我把开源 Skill 套件 FleaScout 自动安装到当前项目的【项目级】Skill 目录（默认 ./.dsh/skills；如果当前环境使用的是 .agents/skills 则装到 ./.agents/skills），不要安装到全局目录。
-
-仓库地址：https://github.com/semsdawn/FleaScout.git
-
-请按以下步骤自动完成：
-1. 将上述仓库克隆到系统临时目录（使用 --depth 1）；
-2. 运行仓库内的安装脚本，将 skills/ 下全部 Skill 安装到当前工作区的项目级目录：
-   - Windows PowerShell: `.\install-skills.ps1 -ProjectDir "<当前项目绝对路径>"`
-   - macOS / Linux: `./install-skills.sh --project "<当前项目绝对路径>"`
-3. 删除临时克隆目录，保持当前项目干净；
-4. 对已安装目录内的所有 `.js` / `.mjs` 脚本执行 `node --check` 语法校验，并运行 `xianyu-search/scripts/test-process-results.mjs` 验证本地引擎；
-5. 检查当前环境是否已具备 `/ego-browser` skill 与 `node >= 18`，最后汇总已安装的 Skill 清单，并提醒我在 `ego lite` 浏览器中登录需要使用的二手平台。
-````
-
-### 方式二：手动安装
+如果你想手动克隆并安装（**默认项目级安装**，支持 `-Agent auto` 自动探测当前目录）：
 
 ```powershell
-# 1. 克隆仓库
-git clone --depth 1 https://github.com/semsdawn/FleaScout.git FleaScout
+git clone --depth 1 https://github.com/semsdawn/FleaScout.git
 cd FleaScout
 
-# 2. Windows PowerShell：默认安装到指定项目的 .dsh\skills（项目级，推荐）
+# Windows PowerShell（推荐项目级安装，按需指定 -Agent）
+.\install-skills.ps1 -ProjectDir "D:\your-shopping-workspace" -Agent dsh
+.\install-skills.ps1 -ProjectDir "D:\your-shopping-workspace" -Agent claude
+.\install-skills.ps1 -ProjectDir "D:\your-shopping-workspace" -Agent cursor
+.\install-skills.ps1 -ProjectDir "D:\your-shopping-workspace" -Agent antigravity
+
+# 自动探测当前目录已有 Agent 配置（无则默认 .agents\skills）：
 .\install-skills.ps1 -ProjectDir "D:\your-shopping-workspace"
 
-# 若你的 Agent 读取项目级 .agents\skills：
-.\install-skills.ps1 -ProjectDir "D:\your-shopping-workspace" -SkillRoot ".agents\skills"
-
-# （可选，不作为默认推荐）显式安装到全局 ~/.dsh/skills：
-.\install-skills.ps1 -Global
+# （可选，不推荐默认使用）显式安装到全局：
+.\install-skills.ps1 -Agent dsh -Global
 ```
 
 ```bash
-# macOS / Linux：默认安装到指定项目的 .dsh/skills（项目级，推荐）
-./install-skills.sh --project /path/to/your-shopping-workspace
-
-# 若需要 .agents/skills：
-./install-skills.sh --project /path/to/your-shopping-workspace --skill-root .agents/skills
+# macOS / Linux（推荐项目级安装）
+./install-skills.sh --project /path/to/your-shopping-workspace --agent claude
+./install-skills.sh --project /path/to/your-shopping-workspace --agent dsh
 ```
+
+---
+
+## 为什么用 FleaScout？
+
+| 痛点（传统 Agent 找货） | FleaScout 优化方案 |
+|---|---|
+| 每轮任务都要重新探索网页结构、猜 CSS 选择器 | 每个平台内置**经真实环境压测的抗混淆 JS 提取器**（价格行锚点 / 链接锚点），零摸索直出 |
+| 反复整页 `snapshotText()` 消耗大量上下文 Token | 固定 **2 次 `ego-browser nodejs` 调用**（第 1 次抓列表 + 初筛，第 2 次补全 Top N 详情 + 自动关空间） |
+| 固定长 `sleep` 拖慢速度、易踩引流低价/商贩/已保留坑 | `waitUntil: 'domcontentloaded'` + **双条件轮询** + 本地零依赖清洗打分引擎，**10~17 秒端到端完成** |
+| 单平台零散脚本难以扩展和比价 | **Hub-and-Spoke 双层架构**：1 个总控路由 Skill（`secondhand-search`）+ 5 个独立平台 Skill，统一 Schema 与报告 |
 
 ---
 
 ## 已支持的 5 大平台（实测定稿）
 
-所有平台均经过 `dsh next + ego lite` 真实环境多轮压测与字段核验：
-
 | 平台 Skill | 覆盖站点 | 实测耗时（2 次调用） | 核心提取与防坑能力 |
 |---|---|---|---|
-| **`xianyu-search`** | 闲鱼 (`goofish.com`) | **~10.1 s**<br>（2 页 60 条 + Top 3 详情） | 增量快通道滚动（335ms）、抗混淆最大单卡容器（地区 100% 命中）、按行状态机解析干净 `specs`、规格冲突熔断、否定前缀防误杀、本地零依赖清洗打分 + JSON/CSV/MD 导出 |
+| **`xianyu-search`** | 闲鱼 (`goofish.com`) | **~10.1 s**<br>（2 页 60 条 + Top 3 详情） | 增量快通道滚动（335ms）、最大单卡容器（地区 100% 命中）、按行状态机解析干净 `specs`、规格冲突熔断、否定前缀防误杀、本地零依赖清洗打分 + JSON/CSV/MD 导出 |
 | **`carousell-hk-search`** | Carousell 香港 (`carousell.com.hk`) | **~12.2 s**<br>（首屏 46 条 + Top 3 详情） | `domcontentloaded` + 首屏 ≥40 条 0 滚动直提、价格行锚点 100% 归位标题/卖家名、简繁英三语成色、港铁面交地点与类目错配检测 |
 | **`dcfever-hk-search`** | DCFever 二手市集 (`dcfever.com/trading`) | **~12.5 s 净作业**<br>（2 页 64 条 + Top 3 详情） | `form_action=search_action` 直连 + 双条件 1-2ms 轮询、纯净标题、精准截取 `物品介紹`、自动识别 `已保留` / `行貨水貨` / `不議價` / `快門數` / `正評數` |
 | **`price-hk-search`** | Price.com.hk 二手 (`price.com.hk/search.php?g=T`) | **~17.2 s**<br>（2 页 32 条 + Top 3 详情） | 锁定二手区 `g=T` 与 `trade_item.php?i=`、自动构造 `&page=2` 分页、分行价格与结构化 `specs`（狀況 / 保養期至 / 電池最大容量 / 賣家評分） |
@@ -136,35 +171,11 @@ cd FleaScout
          · 第 2 次调用：Top N 详情补全 + 自动关闭空间
 ```
 
-### 仓库目录结构
-
-```text
-FleaScout/
-├── README.md
-├── LICENSE                                        # MIT 协议
-├── CONTRIBUTING.md                                # 新平台接入与测试闭环指南
-├── .gitignore
-├── install-skills.ps1                             # Windows 安装脚本（默认项目级）
-├── install-skills.sh                              # macOS / Linux 安装脚本（默认项目级）
-└── skills/
-    ├── secondhand-search/                         # 【总控 Skill】跨平台需求解析、路由与报告规范
-    │   ├── SKILL.md
-    │   └── references/
-    │       ├── item-schema.json                   # 跨平台统一商品 JSON Schema
-    │       ├── report-template.md                 # 标准化 Markdown 选品报告模板
-    │       └── platform-onboarding.md             # 新增平台接入规范
-    ├── xianyu-search/                             # 【闲鱼 Skill】V3 定稿（含本地清洗/打分/CSV 引擎）
-    ├── carousell-hk-search/                       # 【Carousell 香港 Skill】V2.1 定稿
-    ├── dcfever-hk-search/                         # 【DCFever 香港 Skill】V2.1 定稿
-    ├── price-hk-search/                           # 【Price.com.hk 二手 Skill】V2.1 定稿
-    └── ebay-search/                               # 【eBay 海外 Skill】V2 定稿
-```
-
 ---
 
 ## 使用示例
 
-确保 `ego lite` 已启动并登录目标平台后，在你的工作区中直接向 Agent 提问：
+确保 `ego lite` 已启动并登录目标平台后，在你的项目工作区中直接向 Agent 提问：
 
 - **单平台找货（闲鱼）**
   > “用 `/secondhand-search` 在闲鱼找一台 Mac mini M4 16+256，预算 3000~3800，优先上海同城或包邮、个人闲置，排除商贩和磕碰机，筛前 5 个详细对比并导出 CSV。”

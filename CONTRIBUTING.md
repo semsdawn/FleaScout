@@ -18,7 +18,7 @@
    - 页面切换保持合理随机防风控抖动（1.5~2.6 秒）。
 
 ## 2. 推荐的迭代测试方法（V1 → V2 闭环）
-1. 先用 V1 探测脚本在真实 `ego lite` 环境下抓取 1~2 页列表 + Top 3 详情，记录每步毫秒级耗时与字段非空率；
+1. 在任意支持 `SKILL.md` 与 `/ego-browser` 的 Agent（DSH / Claude Code / Cursor / Codex / Antigravity 等）中，先用 V1 探测脚本在真实 `ego lite` 环境下抓取 1~2 页列表 + Top 3 详情，记录每步毫秒级耗时与字段非空率；
 2. 根据原始 JSON 样本修复选择器漂移、价格粘连、误判与性能瓶颈；
 3. 跑通“零报错、零改写”的 V2 终验后，将脚本同步到 `skills/<platform>-search/` 并更新 `skills/secondhand-search/SKILL.md` 路由表与根目录 `README.md`。
 
