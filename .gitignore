@@ -1,0 +1,18 @@
+# Local outputs & scraped data
+outputs/
+*.csv
+*.log
+
+# Node & OS artifacts
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / local agent temp
+.vscode/
+.idea/
+.dsh/
+.agents/
+tmp/
+*.tmp

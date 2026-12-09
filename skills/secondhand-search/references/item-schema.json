@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sh-search.local/schemas/item-schema.json",
+  "title": "Unified Secondhand Item Schema",
+  "description": "跨平台二手商品标准化数据契约，所有平台 Skill 的清洗输出必须遵循此结构。",
+  "type": "object",
+  "required": [
+    "meta",
+    "stats",
+    "items"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["platform", "keyword", "searchedAt"],
+      "properties": {
+        "platform": {
+          "type": "string",
+          "enum": ["xianyu", "carousell_hk", "dcfever_hk", "price_hk", "ebay", "paipai", "other"]
+        },
+        "keyword": { "type": "string" },
+        "searchedAt": { "type": "string", "format": "date-time" },
+        "filters": { "type": "object" },
+        "pagesScraped": { "type": "integer", "minimum": 0 },
+        "rawCount": { "type": "integer", "minimum": 0 },
+        "filteredCount": { "type": "integer", "minimum": 0 },
+        "validCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "currency": { "type": "string", "default": "CNY" },
+        "minPrice": { "type": ["number", "null"] },
+        "p25Price": { "type": ["number", "null"] },
+        "medianPrice": { "type": ["number", "null"] },
+        "p75Price": { "type": ["number", "null"] },
+        "maxPrice": { "type": ["number", "null"] },
+        "filterBreakdown": {
+          "type": "object",
+          "additionalProperties": { "type": "integer" }
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["platform", "itemId", "title", "price", "url"],
+        "properties": {
+          "platform": { "type": "string" },
+          "itemId": { "type": "string" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "price": { "type": "number" },
+          "originalPrice": { "type": ["number", "null"] },
+          "currency": { "type": "string", "default": "CNY" },
+          "shippingFee": { "type": ["number", "null"] },
+          "freeShipping": { "type": ["boolean", "null"] },
+          "wantCount": { "type": ["integer", "null"] },
+          "viewCount": { "type": ["integer", "null"] },
+          "location": { "type": "string" },
+          "publishTime": { "type": "string" },
+          "url": { "type": "string" },
+          "imageUrl": { "type": "string" },
+          "images": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "seller": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "credit": { "type": "string" },
+              "isMerchantLikely": { "type": "boolean" },
+              "listingCountInBatch": { "type": "integer" },
+              "profileUrl": { "type": "string" },
+              "statsText": { "type": "string" }
+            }
+          },
+          "detailEnriched": { "type": "boolean", "default": false },
+          "score": { "type": "number" },
+          "scoreReasons": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "riskFlags": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}
