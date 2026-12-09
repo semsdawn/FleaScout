@@ -1,5 +1,7 @@
 # FleaScout
 
+**简体中文** | [English](README_EN.md)
+
 > **面向主流 AI Agent 的跨平台二手好价侦察 Skill 套件（基于 `ego lite` + `/ego-browser`）**  
 > 兼容 **DSH (`dsh next`) / Claude Code / Cursor / Codex / Antigravity / Gemini CLI / Windsurf** 等所有支持标准 `SKILL.md`（[agentskills.io](https://agentskills.io)）的 AI Agent。  
 > 告别每轮重新摸索 DOM、反复 `snapshot` 耗 Token 的低效模式，用 **2 次确定性浏览器调用（10~17 秒）** 完成列表抓取、反引流/商贩过滤、Top N 详情核验与结构化选品报告。
